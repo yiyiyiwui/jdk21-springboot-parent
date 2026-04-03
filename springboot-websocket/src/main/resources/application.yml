@@ -1,0 +1,14 @@
+server:
+  port: 11008
+
+spring:
+  application:
+    name: jdk21-springboot-apps
+
+# ==================== Logging ====================
+logging:
+  level:
+    com.jdk21springbootapps: debug
+    org.springframework.kafka: info
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"

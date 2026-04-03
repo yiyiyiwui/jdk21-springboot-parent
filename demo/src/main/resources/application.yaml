@@ -1,0 +1,52 @@
+server:
+  port: 12345
+
+spring:
+  application:
+    name: demo # 应用名称
+  datasource:
+    url: jdbc:mysql://localhost:3306/springboot_demo?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=GMT%2B8
+    username: root # 你的数据库用户名
+    password: 123456 # 你的数据库密码
+    driver-class-name: com.mysql.cj.jdbc.Driver # MySQL 8.x 驱动
+
+# MyBatis-Plus 配置
+mybatis-plus:
+  mapper-locations: classpath*:mapper/**/*.xml # XML 文件路径
+  configuration:
+    map-underscore-to-camel-case: true # 开启下划线转驼峰
+    auto-mapping-behavior: full # 全自动映射
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl # 控制台打印 SQL
+  global-config:
+    db-config:
+      id-type: auto # 主键策略为数据库自增
+
+# Swagger UI 访问地址：http://localhost:8080/swagger-ui.html
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+# ==================== Logging ====================
+logging:
+  level:
+    root: info
+    # 你自己的包名，开 debug 才能看清业务逻辑
+    com.example: debug
+    # 打印 SQL 语句和参数
+    org.hibernate.SQL: debug
+    org.hibernate.type.descriptor.sql: trace
+    # 如果用 MyBatis-Plus，配置这个看 SQL
+    com.baomidou.mybatis-plus: debug
+    # 框架类的日志少点，免得刷屏
+    org.springframework: info
+    org.apache.kafka: warn
+
+  pattern:
+    # 彩色格式
+    console: "%clr(%d{yyyy-MM-dd HH:mm:ss.SSS}){faint} %clr(%5p) %clr(${PID:- }){magenta} %clr(---){faint} %clr([%15.15t]){faint} %clr(%-40.40logger{39}){cyan} %clr(:){faint} %m%n"
+
+  # 开发环境通常不需要写文件，看控制台就行
+  # 如果想练手，可以保留以下配置
+  file:
+    name: logs/dev-app.log

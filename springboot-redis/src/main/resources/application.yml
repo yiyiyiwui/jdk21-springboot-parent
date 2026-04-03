@@ -1,0 +1,51 @@
+server:
+  port: 11007
+
+spring:
+  application:
+    name: springboot-redis
+
+  data:
+    redis:
+      # Redis 服务器地址
+      host: localhost
+      port: 6379
+      # 密码（无密码则注释掉）
+      password: 123456
+      # 数据库编号（0-15）
+      database: 0
+      # 连接超时（毫秒）
+      timeout: 3000ms
+
+      # Lettuce 连接池配置（Spring Boot 默认使用 Lettuce）
+      lettuce:
+        pool:
+          # 最大活跃连接数
+          max-active: 20
+          # 最大空闲连接数
+          max-idle: 10
+          # 最小空闲连接数（保持预热连接）
+          min-idle: 5
+          # 等待连接超时（-1=永久等待，建议设置具体值）
+          max-wait: 2000ms
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/springboot_demo?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=GMT%2B8
+    username: root
+    password: 123456
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+
+logging:
+  level:
+    root: info
+    com.springbootredis: debug
+    org.springframework.data.redis: info
+    io.lettuce: warn
+  pattern:
+    console: "%clr(%d{HH:mm:ss.SSS}){faint} %clr(%5p) %clr(---){faint} %clr(%-40.40logger{39}){cyan} : %m%n"

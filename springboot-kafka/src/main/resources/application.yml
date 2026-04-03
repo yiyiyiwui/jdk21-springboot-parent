@@ -1,0 +1,84 @@
+server:
+  port: 11003
+
+# Kafka 演示项目配置
+spring:
+  # 数据库
+  application:
+    name: springboot-kafka # 应用名称
+  datasource:
+    url: jdbc:mysql://localhost:3306/springboot_demo?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=GMT%2B8
+    username: root # 你的数据库用户名
+    password: 123456 # 你的数据库密码
+    driver-class-name: com.mysql.cj.jdbc.Driver # MySQL 8.x 驱动
+  # kafka
+  kafka:
+    # Kafka Broker 地址，本地开发默认端口 9092
+    bootstrap-servers: localhost:9092
+
+    producer:
+      # 消息键序列化方式
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      # 消息值序列化方式
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      # acks=1：Leader 写入即确认（性能与可靠性平衡）
+      # acks=all：所有副本写入后确认（事务消息要求）
+      acks: "1"
+      # 发送失败最多重试 3 次
+      retries: 3
+      # 批量发送：等待最多 16KB 或 5ms 后批量发送，提升吞吐
+      batch-size: 16384
+      linger-ms: 5
+
+    consumer:
+      # 无初始 Offset 时从最早消息开始消费（适合演示）
+      # 生产环境通常用 latest，只消费新消息
+      auto-offset-reset: earliest
+      # 消息键反序列化
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      # 消息值反序列化
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      # 开启自动提交 Offset（演示用；生产中推荐 enable-auto-commit: false 手动提交）
+      enable-auto-commit: true
+      auto-commit-interval: 1000
+      # 事务隔离级别：read_committed 确保只消费已提交事务的消息
+      properties:
+        isolation.level: read_committed
+      # 每次最多拉取 50 条消息，控制处理速度
+      max-poll-records: 50
+
+    listener:
+      # BATCH 模式支持批量消费；RECORD 模式逐条消费
+      type: single
+      # 消费者并发线程数（全局默认值，可被 @KafkaListener.concurrency 覆盖）
+      concurrency: 1
+
+# Swagger UI 访问地址：http://localhost:8080/swagger-ui.html
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+# ==================== Logging ====================
+logging:
+  level:
+    root: info
+    # 你自己的包名，开 debug 才能看清业务逻辑
+    com.example: debug
+    # 打印 SQL 语句和参数
+    org.hibernate.SQL: debug
+    org.hibernate.type.descriptor.sql: trace
+    # 如果用 MyBatis-Plus，配置这个看 SQL
+    com.baomidou.mybatis-plus: debug
+    # 框架类的日志少点，免得刷屏
+    org.springframework: info
+    org.apache.kafka: warn
+
+  pattern:
+    # 彩色格式
+    console: "%clr(%d{yyyy-MM-dd HH:mm:ss.SSS}){faint} %clr(%5p) %clr(${PID:- }){magenta} %clr(---){faint} %clr([%15.15t]){faint} %clr(%-40.40logger{39}){cyan} %clr(:){faint} %m%n"
+
+  # 开发环境通常不需要写文件，看控制台就行
+  # 如果想练手，可以保留以下配置
+  file:
+    name: logs/dev-app.log
